@@ -1,0 +1,130 @@
+/* ==========================================================================
+   globals.css: the whole visual system in one file.
+
+   Read it top to bottom:
+     1. Design tokens   colours and radii (change the look here)
+     2. Base styles     page defaults
+     3. Components      reusable classes: .btn, .link, .text-input, ...
+     4. Accessibility   reduced motion
+
+   Tailwind CSS v4 has no tailwind.config.js. Tokens declared inside @theme
+   become utility classes automatically:
+     --color-primary: ...   gives  bg-primary, text-primary, border-primary
+     --radius-card: ...     gives  rounded-card
+   ========================================================================== */
+
+@import "tailwindcss";
+
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS
+   -------------------------------------------------------------------------- */
+
+/* "inline" is needed when a token points at another CSS variable.
+   --font-mona is created by next/font in app/layout.tsx. */
+@theme inline {
+  --font-sans: var(--font-mona);
+}
+
+@theme {
+  /* Matte neutral palette */
+  --color-primary: #1f1f1f;
+  --color-canvas: #f7f7f5;
+  --color-ink: #202020;
+  --color-faint: #a6a6a2;
+  --color-ink-soft: #686868;
+  --color-primary-deep: #353535;
+  --color-danger: #c9372c; /* validation errors */
+  --color-success: #4a4a4a;
+  --color-night: #1f1f1f;
+
+  /* Corner radii. Buttons use Tailwind's built-in rounded-full. */
+  --radius-input: 12px; /* DESIGN.md {rounded.sm} */
+  --radius-card: 24px; /* DESIGN.md {rounded.md}: the corners of the white sheet */
+}
+
+/* --------------------------------------------------------------------------
+   2. BASE STYLES
+   -------------------------------------------------------------------------- */
+
+body {
+  background: var(--color-night); /* shows for a moment before a wallpaper loads */
+  color: var(--color-ink);
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   3. COMPONENTS
+   Plain class names you can put on any element. @apply lets a class be built
+   from Tailwind utilities, so the tokens above stay the single source of truth.
+   -------------------------------------------------------------------------- */
+
+@layer components {
+  /* ---- Headline type -----------------------------------------------------
+     Mona Sans is a variable font: one file, adjustable width and weight.
+     Headlines use it wide and bold; body text keeps the normal width. */
+  .display {
+    @apply font-bold tracking-[-0.01em] text-balance;
+    font-stretch: 118%;
+  }
+
+  /* ---- Buttons -----------------------------------------------------------
+     Use two classes together: "btn btn-primary". */
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap justify-center rounded-full px-5 text-base font-semibold tracking-[0.16px] transition-[transform,background-color,box-shadow] duration-150;
+  }
+  /* Pressed state: the button sinks a little instead of changing colour. */
+  .btn:active {
+    @apply translate-y-px scale-[0.98];
+  }
+  .btn-primary {
+    @apply bg-primary text-white hover:bg-primary-deep;
+  }
+
+  /* ---- Text link ---------------------------------------------------------- */
+  .link {
+    @apply rounded-sm font-semibold text-primary underline-offset-4 hover:underline;
+  }
+
+  /* ---- Form input --------------------------------------------------------
+     min-h-11 = 44px tall, the minimum touch target. */
+  .text-input {
+    @apply min-h-11 w-full rounded-input border border-faint bg-canvas px-3.5 text-base text-ink transition-[box-shadow,border-color] duration-150;
+  }
+  /* The forms set aria-invalid="true" on the input when a field has an error. */
+  /* Placeholder = example text. Softer than typed text, but still dark
+     enough to read (contrast above 4.5:1). */
+  .text-input::placeholder {
+    @apply text-ink-soft opacity-100;
+  }
+  .text-input[aria-invalid="true"] {
+    @apply border-danger;
+  }
+
+  /* ---- Focus ring --------------------------------------------------------
+     Shown only for keyboard users (:focus-visible), never removed.
+     :where() keeps specificity at zero so any class can override it. */
+  :where(a, button, input):focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4.56px rgba(31, 31, 31, 0.28);
+  }
+  .text-input:focus-visible {
+    @apply border-primary;
+    box-shadow: 0 0 0 4.56px rgba(31, 31, 31, 0.28);
+  }
+  /* A cobalt ring is invisible on a blue image, so use white there.
+     Add the class "on-image" to any wrapper that sits on a wallpaper. */
+  .on-image :where(a, button):focus-visible {
+    box-shadow: 0 0 0 3px #ffffff;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. ACCESSIBILITY
+   -------------------------------------------------------------------------- */
+
+/* Some people turn animations off in their system settings. Respect that. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0s !important;
+  }
+}
